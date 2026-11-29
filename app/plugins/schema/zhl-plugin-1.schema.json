@@ -1,0 +1,607 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://zhulightapk.local/schema/zhl-plugin-1.json",
+  "title": "zhulightApk 插件",
+  "description": "声明式机器适配插件。不含可执行代码，只描述「在什么机器上、改什么参数、怎么验证」。",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "name",
+    "version",
+    "kind",
+    "match",
+    "effect"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "zhl-plugin/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 4,
+      "maxLength": 64,
+      "description": "全局唯一。建议 <厂商>-<部件>-<症状>，例：amd-igpu-host-crash"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "author": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "description": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 400
+    },
+    "evidence": {
+      "type": "object",
+      "description": "必填。说明「凭什么认为这个补丁有用」。没有证据的补丁等于迷信。",
+      "required": [
+        "symptom"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "symptom": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 300,
+          "description": "用户能看到的现象"
+        },
+        "logPattern": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "运行时日志里能复现这个问题的正则。用于自动判定「这台机器真的遇到了」"
+        },
+        "errorCodes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^E\\d{4}$"
+          },
+          "maxItems": 6
+        }
+      }
+    },
+    "kind": {
+      "enum": [
+        "patch",
+        "check",
+        "remedy",
+        "keymap"
+      ],
+      "description": "patch=改启动参数；check=加一条检查项；remedy=给错误码配修复步骤；keymap=给某个应用提供按键映射方案"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 100,
+      "default": 0,
+      "description": "同 match 具体度时数值大的覆盖小的。通用补丁用 0，针对特定机型的用 10+"
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "match": {
+      "$ref": "#/definitions/match"
+    },
+    "effect": {
+      "$ref": "#/definitions/effect"
+    },
+    "verify": {
+      "$ref": "#/definitions/verify"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minAppVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "maxAppVersion": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "requiresReboot": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "definitions": {
+    "range": {
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "description": "全部条件都满足才算命中（AND）。留空等于命中所有机器，会被判定为「过于宽泛」而拒绝。",
+      "properties": {
+        "any": {
+          "type": "boolean"
+        },
+        "platform": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "win32",
+              "linux",
+              "darwin"
+            ]
+          }
+        },
+        "arch": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "x64",
+              "arm64"
+            ]
+          }
+        },
+        "gpuVendor": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "nvidia",
+              "amd",
+              "intel",
+              "microsoft",
+              "unknown"
+            ]
+          }
+        },
+        "gpuName": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "正则，作用于显卡名，不分大小写"
+        },
+        "cpuVendor": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "genuineintel",
+              "authenticamd",
+              "unknown"
+            ]
+          }
+        },
+        "totalMB": {
+          "$ref": "#/definitions/range",
+          "description": "物理内存 MB"
+        },
+        "cores": {
+          "$ref": "#/definitions/range"
+        },
+        "freeDiskMB": {
+          "$ref": "#/definitions/range",
+          "description": "运行时所在盘剩余空间"
+        },
+        "osBuild": {
+          "$ref": "#/definitions/range",
+          "description": "Windows build 号，如 22621"
+        },
+        "accel": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "whpx",
+              "aehd",
+              "none",
+              "unknown"
+            ]
+          }
+        },
+        "emulatorVersion": {
+          "$ref": "#/definitions/versionRange"
+        },
+        "sysimgApi": {
+          "$ref": "#/definitions/range"
+        },
+        "driverDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "显卡驱动日期，只匹配该日期及更早"
+        }
+      }
+    },
+    "versionRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)*$"
+        },
+        "max": {
+          "type": "string",
+          "pattern": "^\\d+(\\.\\d+)*$"
+        }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "按 kind 只需填对应字段。所有字段都有硬边界，越界整个插件被拒绝。",
+      "properties": {
+        "gpuMode": {
+          "enum": [
+            "host",
+            "software",
+            "swangle",
+            "swiftshader_indirect",
+            "angle_d3d11",
+            "auto"
+          ]
+        },
+        "accel": {
+          "enum": [
+            "auto",
+            "off",
+            "on"
+          ]
+        },
+        "forceTcg": {
+          "type": "boolean"
+        },
+        "memoryMB": {
+          "type": "integer",
+          "minimum": 1536,
+          "maximum": 16384
+        },
+        "cores": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "dataPartitionGB": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 64
+        },
+        "keepSnapshot": {
+          "type": "boolean"
+        },
+        "bootTimeoutMs": {
+          "type": "integer",
+          "minimum": 60000,
+          "maximum": 600000
+        },
+        "emulatorArgs": {
+          "type": "object",
+          "description": "白名单内的模拟器启动参数。键必须是允许的 flag。",
+          "propertyNames": {
+            "$ref": "#/definitions/allowedFlag"
+          },
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "configIni": {
+          "type": "object",
+          "description": "写进 AVD config.ini。键必须在 allowlist 中。",
+          "propertyNames": {
+            "$ref": "#/definitions/allowedIniKey"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "env": {
+          "type": "object",
+          "description": "只允许 ZHL_ / ANDROID_ 前缀的环境变量。",
+          "propertyNames": {
+            "pattern": "^(ZHL_|ANDROID_)[A-Z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "guestBootCommands": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "开机后注入 guest 的命令。仅允许固定动词表（见 spec 第 6 节），不含 shell。",
+          "items": {
+            "type": "object",
+            "required": [
+              "action"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "enum": [
+                  "set-language",
+                  "install-ime",
+                  "enable-animations",
+                  "disable-animations",
+                  "grant-permissions",
+                  "set-density",
+                  "set-font-scale",
+                  "keep-awake"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "maxLength": 60
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "description": "显示给用户看的提示，比如「关掉后帧率会低一些」"
+        },
+        "check": {
+          "type": "object",
+          "description": "kind=check 时必填",
+          "additionalProperties": false,
+          "properties": {
+            "title": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "level": {
+              "enum": [
+                "ok",
+                "warn",
+                "bad"
+              ]
+            }
+          }
+        },
+        "remedy": {
+          "type": "object",
+          "description": "kind=remedy 时必填",
+          "additionalProperties": false,
+          "properties": {
+            "errorCodes": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "pattern": "^E\\d{4}$"
+              }
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "restart-runtime",
+                      "stop-runtime",
+                      "clear-avd-lock",
+                      "discard-snapshot",
+                      "reinstall-adb",
+                      "recreate-avd",
+                      "restart-adb-server",
+                      "open-log",
+                      "open-url",
+                      "ask-user"
+                    ],
+                    "description": "动作白名单。AI 只能选，不能写命令。"
+                  },
+                  "value": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          }
+        },
+        "keymap": {
+          "type": "object",
+          "description": "kind=keymap 时必填。定义某个 Android 应用的按键→触屏映射。",
+          "required": [
+            "package",
+            "mappings"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "package": {
+              "type": "string",
+              "pattern": "^[a-zA-Z][\\w]*(\\.[\\w]+)+$",
+              "maxLength": 100,
+              "description": "目标应用包名，如 com.tencent.mobileqq"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "应用显示名，仅用于界面提示"
+            },
+            "mappings": {
+              "type": "array",
+              "maxItems": 60,
+              "description": "按键映射条目。坐标是相对 LCD 的归一化值 0~1，这样转屏/改分辨率后依然有效。",
+              "items": {
+                "type": "object",
+                "required": [
+                  "key",
+                  "action"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "键盘按键，如 w / j / ' '(空格) / Enter / ArrowLeft"
+                  },
+                  "action": {
+                    "enum": [
+                      "tap",
+                      "swipe",
+                      "keyevent"
+                    ]
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "x1": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y1": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "x2": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y2": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "duration": {
+                    "type": "integer",
+                    "minimum": 30,
+                    "maximum": 2000
+                  },
+                  "code": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 300,
+                    "description": "action=keyevent 时的 Android keycode（4=返回 3=主页）"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "声明「怎么算这个补丁生效了」。缺失时会降级为 draft，需要用户手工确认后转正。",
+      "properties": {
+        "expect": {
+          "enum": [
+            "boot-ok",
+            "no-crash-300s",
+            "gpu-init-ok",
+            "accel-ok",
+            "log-absent"
+          ],
+          "description": "boot-ok=能进桌面；no-crash-300s=5 分钟内进程不退出；gpu-init-ok=渲染后端初始化成功；log-absent=logPattern 不再出现"
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 30000,
+          "maximum": 600000
+        },
+        "autoDisableAfterFails": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "default": 2
+        }
+      }
+    },
+    "allowedFlag": {
+      "enum": [
+        "-gpu",
+        "-accel",
+        "-memory",
+        "-cores",
+        "-feature",
+        "-netdelay",
+        "-netspeed",
+        "-dns-server",
+        "-skin",
+        "-change-locale",
+        "-no-snapshot",
+        "-no-snapshot-load",
+        "-snapshot",
+        "-no-boot-anim",
+        "-no-metrics",
+        "-crash-report-mode",
+        "-partition-size",
+        "-verbose"
+      ]
+    },
+    "allowedIniKey": {
+      "enum": [
+        "hw.gpu.mode",
+        "hw.gpu.enabled",
+        "hw.ramSize",
+        "hw.cpu.ncore",
+        "hw.lcd.width",
+        "hw.lcd.height",
+        "hw.lcd.density",
+        "hw.keyboard",
+        "hw.audioInput",
+        "hw.audioOutput",
+        "disk.dataPartition.size",
+        "vm.heapSize",
+        "hw.gpu.ime",
+        "ShowDeviceFrame",
+        "fastboot.forceColdBoot",
+        "fastboot.forceFastBoot"
+      ]
+    }
+  }
+}

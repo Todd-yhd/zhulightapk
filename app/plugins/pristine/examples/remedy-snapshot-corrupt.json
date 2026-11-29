@@ -1,0 +1,32 @@
+{
+  "format": "zhl-plugin/1",
+  "id": "remedy-snapshot-corrupt",
+  "name": "快照损坏 · 作废快照后冷启动",
+  "version": "1.0.0",
+  "author": "zhulightApk",
+  "description": "quickboot 快照在保存过程中被打断（断电、强杀进程、磁盘写满）会留下空壳，下次启动时 emulator 会一直等一份不完整的内存状态，进程活着但永远不开机。此时唯一有效的处理是作废快照、走冷启动，而不是继续重试。",
+  "evidence": {
+    "symptom": "卡在「启动引擎」阶段不动，状态页没有新进展；app.log 里出现 snapshot 相关错误或 ram.bin 尺寸异常",
+    "logPattern": "(snapshot.*(corrupt|invalid|failed)|ram\\.(bin|img).*(invalid|truncated)|Failed to load snapshot)",
+    "errorCodes": ["E2302"]
+  },
+  "kind": "remedy",
+  "priority": 10,
+  "enabled": true,
+  "match": {
+    "platform": ["win32"]
+  },
+  "effect": {
+    "remedy": {
+      "errorCodes": ["E2302"],
+      "steps": [
+        { "action": "stop-runtime" },
+        { "action": "discard-snapshot" },
+        { "action": "restart-runtime" }
+      ]
+    },
+    "notes": [
+      "作废快照只影响启动速度，已安装的应用和数据都在数据分区里，不会丢"
+    ]
+  }
+}

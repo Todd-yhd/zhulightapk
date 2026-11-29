@@ -1,0 +1,29 @@
+{
+  "format": "zhl-plugin/1",
+  "id": "check-whpx-off-vt-on",
+  "name": "检查 · VT 开了但 WHPX 没开",
+  "version": "1.0.0",
+  "author": "zhulightApk",
+  "description": "最常见的一种「明明开了虚拟化还是很慢」：BIOS 里 VT-x 是开的，但 Windows 的「虚拟机监控程序平台」没勾上，于是模拟器只能走软件模拟。单独作为一条检查项提示，让用户在安装阶段就发现。",
+  "evidence": {
+    "symptom": "启动很慢（几分钟），状态页显示「未启用硬件加速」；CPU 占用很高但画面依旧卡",
+    "errorCodes": ["E2201"]
+  },
+  "kind": "check",
+  "priority": 5,
+  "enabled": true,
+  "match": {
+    "platform": ["win32"],
+    "accel": ["none"]
+  },
+  "effect": {
+    "check": {
+      "title": "Windows 虚拟机监控程序平台未启用",
+      "detail": "你的 CPU 支持虚拟化，但 Windows 侧功能没开。按 Win+R 输入 optionalfeatures，勾选「Windows 虚拟机监控程序平台」与「虚拟机平台」，确定后重启电脑。注意别只开「虚拟机平台」——那是 WSL2 用的，模拟器要的是「虚拟机监控程序平台」。",
+      "level": "warn"
+    },
+    "notes": [
+      "没加速也能跑，只是慢 5~10 倍；只跑轻量应用可以先不管"
+    ]
+  }
+}

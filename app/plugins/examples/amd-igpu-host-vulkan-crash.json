@@ -1,0 +1,37 @@
+{
+  "format": "zhl-plugin/1",
+  "id": "amd-igpu-host-vulkan-crash",
+  "name": "AMD 核显 · 关掉 Vulkan 走 GL 渲染",
+  "version": "1.0.0",
+  "author": "zhulightApk",
+  "description": "AMD 核显配合 emulator 37.x 时，-gpu host 的 Vulkan 初始化会失败，进程起十几秒后退出（退出码 1），随后被自动降级到软件渲染，视频和滑动因此掉帧。关掉 Vulkan 让它走 GL，才能真正吃到硬件加速。",
+  "evidence": {
+    "symptom": "画面能出来但明显卡顿；app.log 里有 emulator exit 1，且日志中能看到 vulkan 相关初始化信息；CPU 占用偏高（因为已经退回软件渲染）",
+    "logPattern": "(vulkan.*(fail|error)|Failed to (load|initialize).*vulkan).*exit 1",
+    "errorCodes": ["E2101", "E2201"]
+  },
+  "kind": "patch",
+  "priority": 20,
+  "enabled": true,
+  "match": {
+    "platform": ["win32"],
+    "gpuVendor": ["amd"],
+    "accel": ["whpx", "aehd"],
+    "emulatorVersion": { "min": "37.0.0" }
+  },
+  "effect": {
+    "gpuMode": "host",
+    "emulatorArgs": {
+      "-feature": "-Vulkan"
+    },
+    "notes": [
+      "若关掉 Vulkan 后画面全黑，说明这台机器的 GL 驱动也不可用，请改为 swangle 渲染",
+      "笔记本双显卡时，此项只影响模拟器，不影响其它程序"
+    ]
+  },
+  "verify": {
+    "expect": "no-crash-300s",
+    "timeoutMs": 300000,
+    "autoDisableAfterFails": 2
+  }
+}

@@ -1,0 +1,241 @@
+<p align="center">
+  <img src="brand/zhulightApk-icon/png/logo-256.png" width="120" alt="" />
+</p>
+
+<h1 align="center">zhulightApk</h1>
+
+<p align="center">
+  <b>Windows 上双击即进 Android 桌面的便携启动器</b><br />
+  把 APK 拖进窗口就装，程序和全部数据装在一个文件夹里。
+</p>
+
+<p align="center">
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#插件安装区">插件安装区</a> ·
+  <a href="#升级区">升级区</a> ·
+  <a href="docs/DEVELOPER-HANDBOOK.md">开发者手册</a> ·
+  <a href="#许可与致谢">许可</a>
+</p>
+
+> 本项目基于 [ApkStart](https://github.com/RoutineMiku/apkstart) 裁剪重做，遵循 MIT 许可发布。
+> Copyright (c) 2026 ApkStart contributors。完整许可见 [LICENSE](LICENSE)，上游归属与修改说明见 [NOTICE.md](NOTICE.md)。
+
+![状态页](docs/shots/stage1.png)
+
+---
+
+## 这是什么
+
+zhulightApk 是一个 Windows 上的 Android 启动器：
+
+- **它是启动器，不是模拟器** —— 底层直接用 Google 官方的 Android Emulator 引擎（首次使用时从官方源下载），不重写内核；
+- **没有前端管理系统** —— 去掉了原版 ApkStart 的应用网格、九类设置页和多语言，只保留一个轻量状态页；
+- **便携优先** —— 程序、运行时、系统镜像、AVD、设置、日志全都在 `<程序目录>\data`，整个文件夹拷走就是完整搬迁。
+
+## 特性
+
+| 特性 | 说明 |
+|---|---|
+| **双击进桌面** | 启动即进 Android 桌面；`--launch <包名>` 可直接打开指定应用 |
+| **拖拽安装** | `.apk` / `.xapk` / `.apks` 拖进窗口即装；离线解析预检，ARM-only 应用自动切镜像 |
+| **真·便携** | 数据全部在 `data\`，不写 `%APPDATA%`（不可写时才回退） |
+| **声明式插件** | JSON 描述「什么机器 → 加什么启动参数」，不含可执行代码 |
+| **按键映射** | 鼠标/键盘低级钩子 + adb 注入，游戏可配键位 |
+| **横屏 / 摄像头** | `1280×720` 横屏、主机摄像头直通 |
+| **轻量状态页** | 启动阶段、错误码、日志路径、一键重试 / 诊断 |
+| **零第三方依赖** | 除原生 lzma 解压外不引第三方包 |
+
+## 系统要求
+
+| 项 | 要求 |
+|---|---|
+| 系统 | Windows 10 / 11 x64 |
+| 虚拟化 | 需开启（WHPX / Hyper-V），BIOS 中开启 VT-x / AMD-V |
+| 内存 | 8 GB 起，16 GB 更稳（瓶颈通常在整机内存） |
+| 磁盘 | ≥ 10 GB 可用（运行时代 ~1.5 GB + 数据分区） |
+| 网络 | 首次使用需联网下载 Android 运行时（约 1.5 GB） |
+
+## 快速开始
+
+1. 到 [Releases](../../releases) 下载 `zhulightApk-win64-portable.zip`；
+2. 解压到**可写目录**（例如 `D:\zhulightApk`）；
+   > 放在 `Program Files`、只读盘或受控文件夹也能跑，但数据会自动回退到 `%APPDATA%\zhulightapk`，此时不再是完全便携。
+3. 双击 `zhulightApk.exe`；
+4. 首次启动点「开始准备」，等待运行时就位（约 1.5 GB，只下载一次）；
+5. 进入 Android 桌面后，把 APK 拖进窗口即可安装；之后每次双击都直接进桌面。
+
+### 命令行
+
+```bat
+zhulightApk.exe                     :: 进 Android 桌面
+zhulightApk.exe --launch <包名>      :: 直接打开指定应用，如 --launch com.tencent.mobileqq
+zhulightApk.exe --status            :: 只打开状态页
+zhulightApk.exe --stop              :: 停止引擎
+zhulightApk.exe --diagnose          :: 输出诊断报告到 data\logs
+zhulightApk.exe --uninstall         :: 删除整个便携包（不可撤销）
+```
+
+---
+
+## 插件安装区
+
+插件用来做**机器适配**：同一套引擎跑在不同显卡 / CPU / 内存 / 驱动上，需要不同的启动参数、不同的自检、不同的补救动作。插件不是代码，是 JSON —— 只改启动参数，不引入可执行脚本。
+
+### 三种安装方式
+
+| 方式 | 操作 |
+|---|---|
+| **拖拽** | 把插件 `.json` 文件直接拖到 zhulightApk 窗口上 |
+| **按钮** | 状态页「适配插件」面板 → **安装插件** → 选择 JSON 文件 |
+| **手动** | 把 JSON 放进插件目录后重启程序（开发模式是 `app\plugins\`） |
+
+> **插件目录**：打包版是 `<程序目录>\resources\app\plugins\`，开发模式是 `app\plugins\`。
+> 该目录不可写时（如程序放在 `Program Files` 且未提权），自动回退 `%APPDATA%\zhulightapk\plugins`，
+> 状态页会提示「插件目录已回退」。
+
+### 插件是什么
+
+```jsonc
+{
+  "format": "zhl-plugin/1",
+  "id": "amd-igpu-host-vulkan-crash",
+  "name": "AMD 核显 · 关掉 Vulkan 走 GL 渲染",
+  "kind": "patch",
+  "priority": 20,
+  "match": {
+    "platform": ["win32"],
+    "gpuVendor": ["amd"]
+  },
+  "effect": {
+    "gpuMode": "host",
+    "emulatorArgs": { "-feature": "-Vulkan" }
+  }
+}
+```
+
+- `match` 命中后叠加 `effect`。多条插件同时命中时：**先按 match 具体度从泛到具体，再按 `priority` 从小到大**，后应用的覆盖前面的 —— 所以针对性补丁写大 priority，宽泛兜底写 0 或负数（无差别命中的插件 priority 必须 ≤ 0）；
+- `kind` 支持 4 种：`patch`（改启动参数）、`check`（自检项）、`remedy`（补救动作）、`keymap`（按键映射）；
+- 内置插件随包分发（`examples/`、`keymaps/`、`pristine/`），**只能停用不能物理删除**；删掉的也可以用「恢复内置」还原，自己装的插件可以真删。
+
+完整规范见 [docs/PLUGIN-SPEC.md](docs/PLUGIN-SPEC.md)。
+
+### 自己写插件
+
+把 [prompts/PLUGIN-AUTHORING-PROMPT.md](prompts/PLUGIN-AUTHORING-PROMPT.md) 丢给任意 AI，它就知道怎么写；写完用仓库里的校验器跑一遍：
+
+```bat
+npm run plugins:check      :: 校验插件 JSON 是否符合 schema
+npm run plugins:selftest   :: 用内置样例跑一遍匹配逻辑
+```
+
+---
+
+## 升级区
+
+便携版的升级原则：**换程序，不换数据。**
+
+### 从旧版本升级
+
+1. **完全退出** zhulightApk（托盘图标右键退出，或运行 `zhulightApk.exe --stop` 后关闭窗口）；
+2. 下载新版 `zhulightApk-win64-portable.zip` 并解压；
+3. 用新版覆盖旧目录里的**程序文件**：
+   - `zhulightApk.exe`、`*.dll`、`*.pak`、`*.bin`、`*.dat`
+   - `resources\`、`locales\`
+   - `zhulightApk-*.bat`、`LICENSE`、`NOTICE.md`、`version`
+4. **保留 `data\` 目录** —— Android 应用、已装 APK、运行时、镜像、设置都在里面；
+5. 重新双击 `zhulightApk.exe` 即可。
+
+> 升级时**不要删 `data\`**：删了等于重装，已装应用、登录态、运行时都要重来。
+> 想干净重装的人，直接删整个文件夹再解压新版即可。
+
+### 数据在 `%APPDATA%` 的回退模式
+
+如果之前把程序放在了不可写目录，数据会存在 `%APPDATA%\zhulightapk`。升级时同样只覆盖程序文件即可，数据目录不用动。
+
+### 从旧版数据迁移
+
+新版首次以便携模式启动时，如果检测到 `%APPDATA%\zhulightapk` 有旧数据，会**一次性搬进** `data\`（同盘 rename，跨盘体积过大则跳过并写日志）。以后就都在包里了。
+
+### 插件与升级
+
+插件和程序放在一起，不在 `data\` 里，所以升级时要多一步：
+
+- **内置插件**在 `resources\app\plugins\{examples,keymaps,pristine}\`，跟着新版一起更新；
+- **自己装的插件**在 `resources\app\plugins\` 根目录（`*.json`）；
+- 覆盖 `resources\` 会把自装插件一起覆盖 —— 升级前先把 `resources\app\plugins\` 下的 `*.json` 复制出来，升级后放回即可；或者只覆盖 `resources\app\src`、`resources\app\assets`、`resources\app\package.json` 等程序文件，保留整个 `resources\app\plugins\`（代价是内置插件不会更新）。
+- 插件目录不可写回退到 `%APPDATA%\zhulightapk\plugins` 时，升级也不动它。
+
+---
+
+## 目录结构
+
+```
+zhulightApk/
+├─ app/                     Electron 主体
+│  ├─ src/
+│  │  ├─ main.js            主进程：窗口、IPC、生命周期、CLI
+│  │  ├─ preload.js         渲染进程 API 边界
+│  │  ├─ core/              引擎层（bootstrap / engine / emulator / provision / adb / …）
+│  │  └─ ui/                轻量状态页（status.html / status.js / status.css）
+│  ├─ plugins/              插件运行时 + 内置插件 + 校验工具
+│  ├─ build/pack.js         便携包打包 + 产物自检
+│  └─ package.json
+├─ docs/                    架构、插件规范、开发者开发手册
+├─ prompts/                 AI 写插件提示词
+├─ brand/                   Logo 源文件与生成脚本
+├─ LICENSE                  MIT 许可全文
+└─ NOTICE.md                上游归属与修改说明
+```
+
+## 开发
+
+想改代码、写插件或自己发版，先看 **[开发者开发手册](docs/DEVELOPER-HANDBOOK.md)**，里面覆盖：
+
+- 本地开发环境与 `electron .` 启动（含 `ELECTRON_RUN_AS_NODE` 的坑）
+- 状态机、错误码、IPC 通道清单
+- 数据目录与便携化实现
+- 插件系统内部结构
+- 构建打包与发布流程
+- 编码约定与常见坑
+
+更多架构文档见 [docs/](docs/)：
+
+| 文档 | 内容 |
+|---|---|
+| [ARCH-A-LAUNCH-FLOW.md](docs/ARCH-A-LAUNCH-FLOW.md) | 启动流程与状态机 |
+| [ARCH-A-ERROR-CODES.md](docs/ARCH-A-ERROR-CODES.md) | 错误码对照表 |
+| [ARCH-A-CLI.md](docs/ARCH-A-CLI.md) | 命令行与数据目录 |
+| [PLUGIN-SPEC.md](docs/PLUGIN-SPEC.md) | 插件规范 `zhl-plugin/1` |
+| [ARCH-A-TRIM-LIST.md](docs/ARCH-A-TRIM-LIST.md) | 相对上游的裁剪清单 |
+| [BLUETOOTH-LIMITATION.md](docs/BLUETOOTH-LIMITATION.md) | 为什么没有蓝牙（证据链） |
+
+## 常见问题
+
+**能跑 QQ / 微信吗？**
+不保证。引擎走 ARM 转译，大型应用兼容性有限；能不能装、能不能登录以实测为准。本项目只保证「启动器 + 安装 APK」这条链路。
+
+**为什么没有蓝牙？**
+架构上做不到：模拟器用 RootCanal 软件蓝牙控制器，而 Windows 不向第三方程序暴露 HCI 层。查证过程与证据见 [docs/BLUETOOTH-LIMITATION.md](docs/BLUETOOTH-LIMITATION.md)。界面上留一个永远不生效的开关比不做更糟，所以直接移除。
+
+**提示虚拟化未开启（WHPX）？**
+进 BIOS 打开 VT-x / AMD-V，Windows 里勾选「Hyper-V」或「虚拟机平台」组件，然后重跑 `zhulightApk.exe --diagnose` 看检查项。
+
+**数据到底存在哪？**
+默认全在 `<程序目录>\data`。程序放在不可写目录时回退 `%APPDATA%\zhulightapk`，`--diagnose` 的「数据目录」段会写明当前模式。
+
+**怎么卸载？**
+`zhulightApk.exe --uninstall`，或状态页「关于」→「删除整个便携包」。便携模式下卸载就是删掉整个文件夹（程序 + 数据 + 运行时 + 设置），不可撤销。
+
+**能放 U 盘里带走吗？**
+可以，整个文件夹拷走即可；但 Android 数据分区对随机读写速度敏感，U 盘体验会明显变慢，建议放在本机 SSD。
+
+## 许可与致谢
+
+本项目遵循 **MIT License**，版权声明为 `Copyright (c) 2026 ApkStart contributors`，完整全文见 [LICENSE](LICENSE)。
+
+- 上游项目：[ApkStart](https://github.com/RoutineMiku/apkstart)（作者 RoutineMiku 与 ApkStart contributors）
+- 修改与删除内容见 [NOTICE.md](NOTICE.md)
+- 第三方组件：Electron（MIT）、[@napi-rs/lzma](https://github.com/napi-rs/napi-rs)（MIT）、AOSP 拼音输入法（Apache-2.0）
+- Android Emulator 与系统镜像由 Google 提供，首次使用时从官方源下载，不随本项目分发
+
+MIT 许可要求在所有副本中保留版权与许可声明，所以程序内「基于 ApkStart · MIT」入口、`LICENSE`、`NOTICE.md` 都会随包分发。

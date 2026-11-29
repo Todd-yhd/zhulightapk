@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>按键映射</title>
+<link rel="stylesheet" href="keymap.css" />
+</head>
+<body>
+
+<header class="titlebar">
+  <span class="brand">按键映射</span>
+  <span class="spacer"></span>
+  <button class="icon-btn close" id="btnClose" title="关闭">
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.4 2.4 9.6 9.6M9.6 2.4 2.4 9.6"/></svg>
+  </button>
+</header>
+
+<div class="topbar">
+  <label>应用</label>
+  <select id="selApp"></select>
+  <span class="hint" id="appHint"></span>
+  <span class="spacer"></span>
+  <label>新点绑定</label>
+  <select id="fKey" class="key-select"></select>
+  <button class="btn ghost sm" id="btnAdd">+ 添加点</button>
+  <button class="btn ghost sm" id="btnShot">重新截图</button>
+</div>
+
+<main class="main">
+  <!-- 左：画布 -->
+  <section class="canvas-wrap" id="canvasWrap" hidden>
+    <div class="canvas-head">
+      <span>在画面上点一下添加映射，拖动圆点可微调</span>
+      <span class="hint" id="shotHint"></span>
+    </div>
+    <div class="canvas" id="canvas">
+      <img id="shot" alt="" draggable="false" />
+      <div class="point-layer" id="pointLayer"></div>
+    </div>
+  </section>
+
+  <!-- 右：列表与编辑 -->
+  <aside class="side" id="editor" hidden>
+    <div class="side-head">
+      <span>映射列表</span>
+      <span class="hint" id="count"></span>
+    </div>
+    <ul class="list" id="list"></ul>
+
+    <div class="sel-panel" id="selPanel" hidden>
+      <div class="sel-title" id="selDesc">编辑</div>
+
+      <div class="field">
+        <label>动作</label>
+        <select id="fAction">
+          <option value="tap">点击（模拟一次触摸）</option>
+          <option value="keyevent">系统键（返回/主页/音量）</option>
+          <option value="swipe">滑动</option>
+        </select>
+      </div>
+
+      <div class="field" id="tapFields">
+        <label>坐标（百分比）</label>
+        <div class="coord">
+          <input type="number" id="fX" min="0" max="100" step="0.1" placeholder="X" />
+          <span>%</span>
+          <input type="number" id="fY" min="0" max="100" step="0.1" placeholder="Y" />
+          <span>%</span>
+        </div>
+      </div>
+
+      <div class="field" id="keyeventFields" hidden>
+        <label>系统按键</label>
+        <select id="fKeyevent"></select>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <button class="btn primary" id="btnSave">保存并生效</button>
+      <button class="btn ghost sm" id="btnPreset">套用 FPS 预设</button>
+      <button class="btn ghost sm danger" id="btnClear">清空</button>
+    </div>
+    <p class="tip" id="tip"></p>
+  </aside>
+</main>
+
+<script src="keymap.js"></script>
+</body>
+</html>

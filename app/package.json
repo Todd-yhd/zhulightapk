@@ -1,0 +1,45 @@
+{
+  "name": "zhulightapk",
+  "productName": "zhulightApk",
+  "version": "0.1.0",
+  "description": "Windows 上的安卓启动器：双击进入 Android 桌面，拖入 APK 即安装",
+  "main": "src/main.js",
+  "author": "zhulight",
+  "license": "MIT",
+  "contributors": [
+    {
+      "name": "ApkStart contributors",
+      "url": "https://github.com/RoutineMiku/apkstart"
+    },
+    {
+      "name": "RoutineMiku",
+      "url": "https://github.com/RoutineMiku"
+    }
+  ],
+  "homepage": "https://github.com/RoutineMiku/apkstart",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "os": [
+    "win32"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "plugins:check": "node plugins/bin/validate.js plugins",
+    "plugins:host": "node plugins/bin/validate.js --host",
+    "plugins:selftest": "node plugins/bin/selftest.js",
+    "check:license": "node plugins/bin/check-license.js",
+    "check:wiring": "node plugins/bin/check-wiring.js",
+    "pack": "node build/pack.js",
+    "pack:full": "node build/pack.js --full"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "@napi-rs/lzma": "^1.5.3"
+  }
+}

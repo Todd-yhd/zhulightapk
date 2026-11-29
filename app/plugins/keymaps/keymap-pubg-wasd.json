@@ -1,0 +1,103 @@
+{
+  "format": "zhl-plugin/1",
+  "id": "keymap-pubg-wasd",
+  "name": "和平精英 · WASD + 射击键位",
+  "version": "1.0.0",
+  "author": "zhulightApk",
+  "description": "和平精英（手机版）的 FPS 键位：WASD 移动、J 开火、K 换弹、L 蹲、空格跳跃。坐标按 720x1280 竖屏估算，套用后请在编辑器里微调。",
+  "evidence": {
+    "symptom": "FPS 游戏用键盘操作时不知道技能键在哪，需要自定义键位"
+  },
+  "kind": "keymap",
+  "priority": 10,
+  "enabled": true,
+  "match": {
+    "platform": [
+      "win32"
+    ]
+  },
+  "effect": {
+    "keymap": {
+      "package": "com.tencent.tmgp.pubgmhd",
+      "label": "和平精英",
+      "mappings": [
+        {
+          "key": "w",
+          "action": "tap",
+          "x": 0.12,
+          "y": 0.7
+        },
+        {
+          "key": "a",
+          "action": "tap",
+          "x": 0.06,
+          "y": 0.78
+        },
+        {
+          "key": "s",
+          "action": "tap",
+          "x": 0.12,
+          "y": 0.86
+        },
+        {
+          "key": "d",
+          "action": "tap",
+          "x": 0.18,
+          "y": 0.78
+        },
+        {
+          "key": "j",
+          "action": "tap",
+          "x": 0.86,
+          "y": 0.8
+        },
+        {
+          "key": "k",
+          "action": "tap",
+          "x": 0.9,
+          "y": 0.66
+        },
+        {
+          "key": "l",
+          "action": "tap",
+          "x": 0.8,
+          "y": 0.9
+        },
+        {
+          "key": " ",
+          "action": "tap",
+          "x": 0.72,
+          "y": 0.88
+        },
+        {
+          "key": "r",
+          "action": "tap",
+          "x": 0.92,
+          "y": 0.5
+        },
+        {
+          "key": "f",
+          "action": "tap",
+          "x": 0.6,
+          "y": 0.85
+        },
+        {
+          "key": "1",
+          "action": "tap",
+          "x": 0.3,
+          "y": 0.92
+        },
+        {
+          "key": "2",
+          "action": "tap",
+          "x": 0.42,
+          "y": 0.92
+        }
+      ]
+    },
+    "notes": [
+      "坐标是估算值，套用后请在编辑器里对照实际画面拖动调整",
+      "鼠标瞄准由模拟器原生处理，这里只映射键盘"
+    ]
+  }
+}

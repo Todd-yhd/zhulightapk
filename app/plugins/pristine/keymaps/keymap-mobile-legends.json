@@ -1,0 +1,96 @@
+{
+  "format": "zhl-plugin/1",
+  "id": "keymap-mobile-legends",
+  "name": "王者荣耀 · WASD 移动 + JKL 技能",
+  "version": "1.0.0",
+  "author": "zhulightApk",
+  "description": "王者荣耀（手机版）的常见键位：WASD 控制左侧摇杆，J/K/L 对应右下的三个技能键，空格普攻。坐标按 720x1280 竖屏估算，套用后在编辑器里对照实际画面微调。",
+  "evidence": {
+    "symptom": "用键盘玩王者荣耀时只能用鼠标点技能，操作跟不上"
+  },
+  "kind": "keymap",
+  "priority": 10,
+  "enabled": true,
+  "match": {
+    "platform": [
+      "win32"
+    ]
+  },
+  "effect": {
+    "keymap": {
+      "package": "com.tencent.tmgp.sgame",
+      "label": "王者荣耀",
+      "mappings": [
+        {
+          "key": "w",
+          "action": "tap",
+          "x": 0.12,
+          "y": 0.68
+        },
+        {
+          "key": "a",
+          "action": "tap",
+          "x": 0.06,
+          "y": 0.76
+        },
+        {
+          "key": "s",
+          "action": "tap",
+          "x": 0.12,
+          "y": 0.84
+        },
+        {
+          "key": "d",
+          "action": "tap",
+          "x": 0.18,
+          "y": 0.76
+        },
+        {
+          "key": "j",
+          "action": "tap",
+          "x": 0.78,
+          "y": 0.82
+        },
+        {
+          "key": "k",
+          "action": "tap",
+          "x": 0.88,
+          "y": 0.72
+        },
+        {
+          "key": "l",
+          "action": "tap",
+          "x": 0.9,
+          "y": 0.86
+        },
+        {
+          "key": " ",
+          "action": "tap",
+          "x": 0.65,
+          "y": 0.88
+        },
+        {
+          "key": "q",
+          "action": "tap",
+          "x": 0.55,
+          "y": 0.92
+        },
+        {
+          "key": "e",
+          "action": "tap",
+          "x": 0.72,
+          "y": 0.92
+        },
+        {
+          "key": "Tab",
+          "action": "keyevent",
+          "code": 187
+        }
+      ]
+    },
+    "notes": [
+      "坐标是估算值，套用后请在按键映射编辑器里对照实际画面拖动调整",
+      "Tab 映射成了「最近任务」键，可改成你习惯的键位"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format": "zhl-plugin/1",
+  "id": "lowmem-2g-coldboot",
+  "name": "8GB 内存机 · 收紧内存并放弃快照",
+  "version": "1.0.0",
+  "author": "zhulightApk",
+  "description": "物理内存只有 8GB 时，默认给 Android 2~3GB 会挤压 Windows 本身，表现为开应用时整机卡顿甚至换页。把 Android 内存压到 2GB，同时关掉 quickboot 快照（快照本身要占 2~3GB 磁盘，且在内存紧张时恢复更慢），把启动稳定性放在速度前面。",
+  "evidence": {
+    "symptom": "打开应用时整台电脑明显卡顿、硬盘灯常亮；任务管理器里内存占用接近 100%；app.log 里可能出现 Cannot allocate memory 或启动超时",
+    "logPattern": "(Cannot allocate memory|not enough memory|Failed to allocate|开机超时|boot timeout)",
+    "errorCodes": ["E2104", "E2301"]
+  },
+  "kind": "patch",
+  "priority": 10,
+  "enabled": true,
+  "match": {
+    "platform": ["win32"],
+    "totalMB": { "min": 7000, "max": 9200 }
+  },
+  "effect": {
+    "memoryMB": 2048,
+    "cores": 2,
+    "keepSnapshot": false,
+    "bootTimeoutMs": 420000,
+    "notes": [
+      "关掉快照后每次启动都要冷引导，约 40~90 秒；内存更紧张时这是必要代价",
+      "如果机器有 16GB 以上，请停用本插件"
+    ]
+  },
+  "verify": {
+    "expect": "boot-ok",
+    "timeoutMs": 420000,
+    "autoDisableAfterFails": 2
+  }
+}

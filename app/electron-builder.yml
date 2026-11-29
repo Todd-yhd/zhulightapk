@@ -1,0 +1,51 @@
+appId: com.zhulight.apk
+productName: zhulightApk
+# MIT 合规：版权行保留上游归属，不替换为其他名字
+copyright: Copyright © 2026 ApkStart contributors (zhulightApk is a derivative work)
+
+directories:
+  output: dist/release
+  buildResources: build
+
+# 窗口代理要用真实的 .ps1 路径，所以不用 asar
+asar: false
+files:
+  - src/**/*
+  - plugins/**/*
+  # 中文输入法 APK：engine.prepare() 会把它推进 Android 并启用
+  - assets/**/*
+  # MIT 合规：许可与归属必须随包分发，不能在打包时漏掉
+  - LICENSE
+  - NOTICE.md
+  - package.json
+  - "!**/*.map"
+  - "!**/node_modules/**"
+  - "node_modules/@napi-rs/lzma/**"
+  - "node_modules/@napi-rs/lzma-win32-x64-msvc/**"
+  - "!node_modules/@napi-rs/lzma/*.md"
+  - "!node_modules/@napi-rs/lzma/*.ts"
+  - "!node_modules/@napi-rs/lzma/browser-entry.*"
+
+# 只保留中文与英文（状态页只有中文，英文给 Electron 自身 UI 用）
+electronLanguages:
+  - zh-CN
+  - en-US
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: src/ui/assets/appicon.ico
+  requestedExecutionLevel: asInvoker
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  artifactName: zhulightApk-${version}-Setup.exe
+  displayLanguageSelector: false
+
+compression: normal
