@@ -1,6 +1,14 @@
 # zhulightApk 宣传动画
 
 一个**自包含的单文件 HTML** 动画，Chrome 打开即自动循环播放，可直接录屏。
+另附一份录好的 **MP4**（1920×1080 / 30fps / 34 秒 / 1.5 MB）。
+
+## 成品
+
+| 文件 | 说明 |
+|---|---|
+| `zhulightApk-promo.html` | 1.5 MB 自包含 HTML，**离线可播**，可自己录屏 |
+| `zhulightApk-promo.mp4` | 1920×1080 / 30fps / 34 秒 / H.264 / 1.5 MB |
 
 ## 怎么用
 
@@ -83,10 +91,12 @@ promo/
 │  ├─ mock-api.js                            ← 状态快照注入层
 │  ├─ render-all.js                          ← 批量渲染脚本
 │  └─ out/                                   ← 渲染输出
-├─ verify/                     ← 校验截图（逐幕 + 多分辨率）
+├─ verify/                     ← 校验截图（逐幕 + 多分辨率 + MP4 抽帧）
+├─ zhulightApk-promo.mp4       ← 录好的成品视频
 ├─ inject.js                   ← 把 assets 图片注入 HTML
 ├─ cdp-check.js                ← 逐幕截图校验（CDP 控时）
-└─ res-check.js                ← 多分辨率居中校验
+├─ res-check.js                ← 多分辨率居中校验
+└─ record.js                   ← 逐帧录制 + ffmpeg 合成 MP4
 ```
 
 ## 重新生成完整流程
@@ -100,7 +110,14 @@ node promo\cdp-check.js        # 输出到 promo\verify\
 
 # 3. 多分辨率居中校验
 node promo\res-check.js
+
+# 4. 重新录制 MP4（需要 ffmpeg）
+node promo\record.js
 ```
+
+`record.js` 的做法：CDP 逐帧 `__seekTo(t)` + `Page.captureScreenshot`，
+再交给 ffmpeg 合成。这样每一帧都精确落在时间轴上，不受机器卡顿影响。
+需要 ffmpeg（本机用的是 `D:\ffmpeg\ffmpeg-9.1-essentials_build\bin\ffmpeg.exe`）。
 
 ## 已知取舍
 
