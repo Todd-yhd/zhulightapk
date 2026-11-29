@@ -10,6 +10,20 @@
 </p>
 
 <p align="center">
+  <video src="https://github.com/Todd-yhd/zhulightapk/releases/download/v0.1.0/zhulightApk-promo.mp4"
+         autoplay loop muted playsinline width="720"></video>
+</p>
+
+<p align="center">
+  <sub>
+    动画里的界面均为<b>真机实拍</b>：状态页取自源码原件渲染，Android 桌面来自真实运行的
+    Android Emulator（Android 14，720×1280）。
+    <a href="promo/README.md">查看制作说明</a> ·
+    <a href="promo/zhulightApk-promo.html">直接播放 HTML 版本</a>
+  </sub>
+</p>
+
+<p align="center">
   <a href="#快速开始">快速开始</a> ·
   <a href="#插件安装区">插件安装区</a> ·
   <a href="#升级区">升级区</a> ·
@@ -101,6 +115,8 @@ zhulightApk 换了一条路：**双击进 Android 桌面，把 APK 拖进来装*
 ## 快速开始
 
 1. 到 [Releases](../../releases) 下载 `zhulightApk-win64-portable.zip`；
+   > 只想看效果的话，也可以直接看上面的宣传动画，或下载
+   > [`zhulightApk-promo.mp4`](https://github.com/Todd-yhd/zhulightapk/releases/download/v0.1.0/zhulightApk-promo.mp4)。
 2. 解压到**可写目录**（例如 `D:\zhulightApk`）；
    > 放在 `Program Files`、只读盘或受控文件夹也能跑，但数据会自动回退到 `%APPDATA%\zhulightapk`，此时不再是完全便携。
 3. 双击 `zhulightApk.exe`；
@@ -207,6 +223,20 @@ npm run plugins:selftest   :: 用内置样例跑一遍匹配逻辑
 - **自己装的插件**在 `resources\app\plugins\` 根目录（`*.json`）；
 - 覆盖 `resources\` 会把自装插件一起覆盖 —— 升级前先把 `resources\app\plugins\` 下的 `*.json` 复制出来，升级后放回即可；或者只覆盖 `resources\app\src`、`resources\app\assets`、`resources\app\package.json` 等程序文件，保留整个 `resources\app\plugins\`（代价是内置插件不会更新）。
 - 插件目录不可写回退到 `%APPDATA%\zhulightapk\plugins` 时，升级也不动它。
+
+### v0.1.0 修复记录
+
+以下是 v0.1.0 之后修掉的几个真实缺陷。如果你用的是 v0.1.0 的便携包，**建议重新下载最新版**：
+
+| 问题 | 症状 | 原因 | 修复 |
+|---|---|---|---|
+| **打包漏掉原生二进制** | 全新安装后一直卡在「需要准备运行时」，展开系统镜像失败，Android 起不来 | `@napi-rs/lzma` 的原生二进制在**平台子包** `@napi-rs/lzma-win32-x64-msvc` 里；pnpm 只把直接依赖链进 `node_modules`，平台包没进打包产物 | `build/pack.js` 改为从 `.pnpm` store 里按需捞出带 `.node` 的平台包一并复制 |
+| **`data\README.txt` 中文乱码** | 记事本打开是一堆 `鏁版嵁鐩綍` | 文件写成无 BOM 的 UTF-8，Windows 记事本/资源管理器默认按 GBK 解读 | 写入时加 UTF-8 BOM |
+| 文档与实现不符 | 手册里写「不是 git 仓库」「三种插件」`plugins/` 目录写错位置 | 文档写于开源前 | 已逐条更正（见开发者手册附录 C） |
+
+> 第一个问题特别说明：它在**已装好的机器上不会触发**（旧包已展开过镜像），
+> 但**新下载的干净包必现**。所以如果你的包是「全新解压、从没成功进过桌面」，
+> 那多半就是这个原因，请下载最新版。
 
 ---
 
