@@ -20,8 +20,6 @@
 > 本项目基于 [ApkStart](https://github.com/RoutineMiku/apkstart) 裁剪重做，遵循 MIT 许可发布。
 > Copyright (c) 2026 ApkStart contributors。完整许可见 [LICENSE](LICENSE)，上游归属与修改说明见 [NOTICE.md](NOTICE.md)。
 
-![状态页](docs/shots/stage1.png)
-
 ---
 
 ## 这是什么
