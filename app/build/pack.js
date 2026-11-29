@@ -223,6 +223,14 @@ function main() {
   // @napi-rs/lzma 负责解压 system.img.xz，是运行时硬依赖。
   // 原版踩过这个坑：漏了 node_modules 导致「装完点应用没反应」，
   // 因为镜像展开时抛 Cannot find module '@napi-rs/lzma'，开机直接失败。
+  //
+  // 第二个坑：napi-rs 的原生二进制放在**平台子包**里
+  // （@napi-rs/lzma-win32-x64-msvc），主包 index.js 会去 require 它。
+  // pnpm 只把直接依赖链进来，node_modules/@napi-rs/ 下只有 lzma 一个链接，
+  // 平台包不在里面 —— 于是打包后报
+  //   "Cannot find native binding. npm has a bug related to optional dependencies"
+  // 表现为「系统镜像展开失败」，Android 根本起不来。
+  // 所以这里除了 scope，还要把 scope 下的**平台子包**一并复制。
   console.log('\n[5] 复制生产依赖');
   const deps = Object.keys(PKG.dependencies || {});
   const destModules = path.join(appDir, 'node_modules');
@@ -235,6 +243,31 @@ function main() {
       if (fs.existsSync(scopeSrc)) {
         copy(scopeSrc, path.join(destModules, scope));
         console.log(`  ✓ ${scope}/（含原生二进制）`);
+      }
+      // pnpm 的链接目录里只有直接依赖，平台子包在 .pnpm 里。
+      // 这里把 scope 下所有 *-win32-x64-msvc 之类的平台包也捞出来，
+      // 从 .pnpm store 里按真实路径解析（不能直接 copy，junction 指向 store）。
+      const pnpmDir = path.join(ROOT, 'node_modules', '.pnpm');
+      if (fs.existsSync(pnpmDir)) {
+        for (const entry of fs.readdirSync(pnpmDir)) {
+          // 形如 @napi-rs+lzma-win32-x64-msvc@1.5.3
+          if (!entry.startsWith(`${scope}+`)) continue;
+          // 注意：目录名以 '@' 开头，直接 split('@') 会拿到空串。
+          // 去掉 scope 前缀和 '@版本' 后缀，中间那段就是包名。
+          const rest = entry.slice(scope.length + 1); // "lzma-win32-x64-msvc@1.5.3"
+          const pkgName = `${scope}/${rest.split('@')[0]}`;
+          const storePkg = path.join(
+            pnpmDir, entry, 'node_modules', pkgName
+          );
+          if (!fs.existsSync(storePkg)) continue;
+          // 只有带 .node 原生二进制的平台包才需要
+          const hasNative = fs
+            .readdirSync(storePkg)
+            .some((f) => f.endsWith('.node'));
+          if (!hasNative) continue;
+          copy(storePkg, path.join(destModules, pkgName));
+          console.log(`  ✓ ${pkgName}（平台原生二进制）`);
+        }
       }
     } else {
       const src = path.join(ROOT, 'node_modules', dep);
@@ -252,7 +285,10 @@ function main() {
   console.log('\n[4.5] 预建数据目录');
   const dataDir = path.join(OUT, 'data');
   fs.mkdirSync(dataDir, { recursive: true });
-  fs.writeFileSync(path.join(dataDir, 'README.txt'), [
+  // 带 UTF-8 BOM：Windows 记事本/资源管理器默认按 GBK 解读无 BOM 的 UTF-8，
+  // 写出来的中文会变成乱码（zhulightApk 数据目录 -> zhulightApk 鏁版嵁鐩綍）。
+  // 加 BOM 后双击就能正常显示。
+  fs.writeFileSync(path.join(dataDir, 'README.txt'), '\uFEFF' + [
     'zhulightApk 数据目录',
     '==================',
     '',

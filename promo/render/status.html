@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+<title>zhulightApk</title>
+<link rel="stylesheet" href="status.css" />
+</head>
+<body>
+
+<header class="titlebar">
+  <div class="brand">
+    <img class="brand-logo" src="assets/logo-32.png" alt="" draggable="false" />
+    <span class="brand-name">zhulight<em>Apk</em></span>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="btnPluginDir" title="打开插件目录">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+  </button>
+  <button class="icon-btn" id="btnMin" title="最小化">
+    <svg viewBox="0 0 12 12" width="11" height="11"><rect x="2" y="5.4" width="8" height="1.2" fill="currentColor"/></svg>
+  </button>
+  <button class="icon-btn close" id="btnClose" title="隐藏到托盘">
+    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2.4 2.4 9.6 9.6M9.6 2.4 2.4 9.6"/></svg>
+  </button>
+</header>
+
+<main class="stage">
+
+  <!-- ========== 主状态区 ========== -->
+  <section class="hero" id="hero">
+    <div class="hero-art" id="heroArt">
+      <div class="pulse"></div>
+      <img class="hero-logo" id="heroLogo" src="assets/logo-128.png" alt="" draggable="false" />
+    </div>
+    <h1 class="hero-title" id="heroTitle">正在准备…</h1>
+    <p class="hero-sub" id="heroSub"></p>
+  </section>
+
+  <!-- ========== 阶段条 ========== -->
+  <section class="phases" id="phases">
+    <div class="phase" data-phase="check"><i></i><span>检查环境</span></div>
+    <div class="phase" data-phase="engine"><i></i><span>启动引擎</span></div>
+    <div class="phase" data-phase="adb"><i></i><span>等待连接</span></div>
+    <div class="phase" data-phase="boot"><i></i><span>开机</span></div>
+    <div class="phase" data-phase="ready"><i></i><span>桌面</span></div>
+  </section>
+
+  <!-- ========== 检查项列表 ========== -->
+  <section class="panel" id="checkPanel" hidden>
+    <div class="panel-title">环境检查</div>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <!-- ========== 插件面板 ========== -->
+  <section class="panel" id="pluginPanel" hidden>
+    <div class="panel-title">
+      适配插件
+      <span class="panel-hint" id="pluginHint"></span>
+      <span class="spacer"></span>
+      <button class="btn ghost xs" id="btnPluginInstall" title="选择插件 JSON 文件">安装插件</button>
+      <button class="btn ghost xs" id="btnPluginRestore" title="还原被删掉的内置插件">恢复内置</button>
+      <button class="btn ghost xs" id="btnPluginOpenDir" title="打开插件所在文件夹">打开目录</button>
+    </div>
+    <ul class="plugins" id="plugins"></ul>
+    <ul class="pm-list" id="pluginManager"></ul>
+    <p class="plugin-tip" id="pluginTip">
+      把插件 JSON 拖到这里也能安装。插件只改启动参数，不含可执行代码。
+    </p>
+  </section>
+
+  <!-- ========== 错误面板 ========== -->
+  <section class="panel error-panel" id="errorPanel" hidden>
+    <div class="err-head">
+      <span class="err-code" id="errCode">E0000</span>
+      <span class="err-title" id="errTitle"></span>
+    </div>
+    <p class="err-hint" id="errHint"></p>
+    <p class="prepare-hint" id="prepareHint" hidden></p>
+    <div class="err-actions">
+      <button class="btn primary" id="btnPrepare" hidden>开始准备</button>
+      <button class="btn primary" id="btnRetry">重试</button>
+      <button class="btn" id="btnCopyDiag">复制诊断信息</button>
+      <button class="btn ghost" id="btnOpenLog">打开日志</button>
+    </div>
+  </section>
+
+  <!-- ========== 就绪区：APK 拖放 ========== -->
+  <section class="dropzone" id="dropzone" hidden>
+    <div class="dz-inner">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+      <strong>把 APK 拖到这里安装</strong>
+      <span>也可以点下面的按钮选择文件</span>
+      <button class="btn primary" id="btnPickApk">选择 APK 文件</button>
+    </div>
+  </section>
+
+  <!-- ========== 性能 / 内存 ========== -->
+  <section class="panel" id="perfPanel" hidden>
+    <div class="panel-title">
+      性能
+      <span class="panel-hint" id="perfHint"></span>
+      <span class="spacer"></span>
+      <button class="btn ghost xs" id="btnPerfRefresh">刷新</button>
+    </div>
+
+    <div class="hw-row">
+      <span class="hw-label">资源模式</span>
+      <select id="selResourceMode" class="hw-select">
+        <option value="save">省资源（vCPU 减半，最省电）</option>
+        <option value="balanced">均衡（推荐）</option>
+        <option value="smooth">流畅（视频/游戏优先，抢 CPU）</option>
+      </select>
+      <span class="hw-note">切换需重启引擎</span>
+    </div>
+
+    <div class="hw-row">
+      <span class="hw-label">内存</span>
+      <span class="hw-value" id="perfMem">读取中…</span>
+    </div>
+
+    <div class="mem-bar"><i id="memBarFill"></i></div>
+
+    <p class="hw-explain" id="perfAdvice" hidden></p>
+
+    <div class="hw-row" id="perfTopRow" hidden>
+      <span class="hw-label">占用最多</span>
+      <span class="hw-value" id="perfTop"></span>
+    </div>
+  </section>
+
+  <!-- ========== 硬件设置 ========== -->
+  <section class="panel" id="hwPanel" hidden>
+    <div class="panel-title">
+      硬件
+      <span class="panel-hint" id="hwHint"></span>
+      <span class="spacer"></span>
+      <button class="btn ghost xs" id="btnHwRefresh">重新检测</button>
+    </div>
+
+    <!-- 屏幕方向 -->
+    <div class="hw-row">
+      <span class="hw-label">屏幕方向</span>
+      <select id="selOrientation" class="hw-select">
+        <option value="portrait">竖屏（720×1280）</option>
+        <option value="landscape">横屏（1280×720）</option>
+        <option value="auto">跟随应用</option>
+      </select>
+      <span class="hw-note">切换需重启运行时（约 40 秒）</span>
+    </div>
+
+    <!-- 摄像头 -->
+    <div class="hw-row">
+      <span class="hw-label">摄像头</span>
+      <select id="selCamera" class="hw-select">
+        <option value="emulated">模拟相机（不进真实画面）</option>
+        <option value="webcam">直通主机摄像头</option>
+        <option value="none">关闭相机</option>
+      </select>
+      <span class="hw-note" id="camNote"></span>
+    </div>
+    <div class="hw-row" id="camFacingRow" hidden>
+      <span class="hw-label">摄像头朝向</span>
+      <select id="selCamFacing" class="hw-select">
+        <option value="back">后置（back）</option>
+        <option value="front">前置（front）</option>
+        <option value="both">前后都用</option>
+      </select>
+    </div>
+
+  </section>
+
+  <!-- ========== 引擎控制（就绪后常驻） ========== -->
+  <section class="engine-bar" id="engineBar" hidden>
+    <span class="eb-dot" id="ebDot"></span>
+    <span class="eb-state" id="ebState">运行中</span>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" id="btnOpenKeymap">按键映射</button>
+    <button class="btn ghost sm" id="btnRestartEngine">重启引擎</button>
+    <button class="btn ghost sm danger" id="btnStopEngine">停止引擎</button>
+  </section>
+
+  <!-- 拖入时的全屏遮罩 -->
+  <div class="drop-overlay" id="dropOverlay">
+    <div class="do-inner">
+      <strong>松手开始安装</strong>
+      <span>支持 .apk / .xapk / .apks，以及插件 .json</span>
+    </div>
+  </div>
+</main>
+
+<footer class="statusbar">
+  <span class="sb-dot" id="sbDot"></span>
+  <span class="sb-state" id="sbState">未启动</span>
+  <span class="spacer"></span>
+  <button class="sb-link" id="sbLog">日志</button>
+  <button class="sb-link" id="sbPlugin">插件</button>
+  <!-- 版权与许可归属：MIT 要求在所有副本中保留这份声明 -->
+  <button class="sb-link sb-credit" id="sbCredit" title="查看开源许可与致谢">基于 ApkStart · MIT</button>
+</footer>
+
+<!-- ========== 关于 / 许可 ========== -->
+<div class="modal-mask" id="aboutMask" hidden>
+  <div class="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <header class="about-head">
+      <h2 id="aboutTitle">关于 zhulightApk</h2>
+      <button class="icon-btn" id="btnCloseAbout" title="关闭">×</button>
+    </header>
+
+    <div class="about-body">
+      <p class="about-line"><b>zhulightApk</b> 是一个 Windows 上的 Android 启动器。</p>
+
+      <h3>开源许可</h3>
+      <p class="about-line">
+        本项目基于 <b>ApkStart</b> 裁剪重做，遵循 MIT 许可发布。
+      </p>
+      <table class="about-table">
+        <tr><th>上游项目</th><td>ApkStart</td></tr>
+        <tr><th>作者</th><td>RoutineMiku 与 ApkStart contributors</td></tr>
+        <tr><th>版权</th><td>Copyright (c) 2026 ApkStart contributors</td></tr>
+        <tr><th>许可</th><td>MIT License</td></tr>
+        <tr><th>项目地址</th><td><a href="https://github.com/RoutineMiku/apkstart" target="_blank" rel="noopener">github.com/RoutineMiku/apkstart</a></td></tr>
+      </table>
+      <p class="about-note">
+        完整的 MIT 许可全文随程序分发，见程序目录下的 <code>LICENSE</code> 文件。
+        MIT 许可允许修改与再分发，前提是保留上述版权声明与许可声明。
+      </p>
+
+      <h3>第三方组件</h3>
+      <table class="about-table">
+        <tr><th>Electron</th><td>MIT</td></tr>
+        <tr><th>@napi-rs/lzma</th><td>MIT</td></tr>
+        <tr><th>AOSP 拼音输入法</th><td>Apache-2.0</td></tr>
+        <tr><th>Android Emulator / 系统镜像</th><td>Google SDK License（首次启动时由用户从官方源下载，不随本项目分发）</td></tr>
+      </table>
+    </div>
+
+    <div class="uninstall-zone">
+      <h3>卸载</h3>
+      <p class="about-note" id="uninstallNote">
+        卸载即删除整个便携包：程序、Android 数据、运行时、设置一并清除，不可撤销。
+      </p>
+      <div class="uninstall-actions">
+        <button class="btn ghost sm danger" id="btnUninstall">删除整个便携包</button>
+      </div>
+      <p class="uninstall-hint" id="uninstallHint"></p>
+    </div>
+
+    <footer class="about-foot">
+      <button class="btn primary" id="btnAboutOk">知道了</button>
+    </footer>
+  </div>
+</div>
+
+<script src="mock-api.js"></script>
+<script src="status.js"></script>
+</body>
+</html>
