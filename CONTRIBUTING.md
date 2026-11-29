@@ -65,7 +65,7 @@ node --check src/main.js
 
 ## 五、不要提交的东西
 
-`.gitignore` 已经挡掉了这些，但手动上传时也请绕开：
+`.gitignore` 已经挡掉了这些，但手动 `git add` / 添加文件时也请绕开：
 
 - `node_modules/`
 - `app/dist/`（打包产物，几百 MB）

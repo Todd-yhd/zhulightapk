@@ -111,7 +111,7 @@ zhulightApk 是 Windows 上的 Android **启动器**：双击进入 Android 桌�
 ### 3.1 顶层目录（实际结构）
 
 ```
-zhulightApk/                    # 仓库根（当前不是 git 仓库，发 GitHub 前需 git init）
+zhulightApk/                    # 仓库根（已托管在 GitHub：Todd-yhd/zhulightapk）
 ├─ app\                          # Electron 应用本体（npm 项目根，所有 npm 命令在此执行）
 │  ├─ package.json               # 0.1.0；scripts/依赖/engines/os
 │  ├─ src\
@@ -1219,19 +1219,19 @@ Android Emulator 与系统镜像由用户首次启动时从 Google 官方源下�
 
 ## 14. 贡献指引
 
-### 14.1 仓库现状与首次开源
+### 14.1 仓库现状与提交流程
 
-当前目录 **不是 git 仓库**（没有 `.git`），但 `.gitignore` 已经按开源仓库准备好。首次上传建议：
+仓库已托管在 GitHub：**<https://github.com/Todd-yhd/zhulightapk>**（公开，MIT）。
+
+已经由 Git 管理，**不要再重新 `git init`，也不要重置 remote**。日常流程：
 
 ```powershell
-cd zhulightApk
-git init
-git add .
-git status        # 确认 node_modules / app/dist / _src / test-plugins / brand/out / data 未被加入
-git commit -m "chore: initial import of zhulightApk"
-git branch -M main
-git remote add origin https://github.com/<you>/zhulightapk.git
-git push -u origin main
+cd zhulightapk
+git pull --rebase               # 先同步远端
+git status                      # 确认没有把 node_modules / app/dist / _src / data 混进来
+git add <改动文件>
+git commit -m "type(scope): 摘要"
+git push
 ```
 
 > `.gitignore` 已忽略：`node_modules/`、`app/node_modules/`、`app/dist/`、`brand/out/`、`_src/`、
