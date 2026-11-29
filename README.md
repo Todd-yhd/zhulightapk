@@ -10,16 +10,12 @@
 </p>
 
 <p align="center">
-  <video src="https://github.com/Todd-yhd/zhulightapk/releases/download/v0.1.0/zhulightApk-promo.mp4"
-         autoplay loop muted playsinline width="720"></video>
+  <img src="docs/shots/android-desktop.png" width="230" alt="Android 桌面" />
 </p>
 
 <p align="center">
   <sub>
-    动画里的界面均为<b>真机实拍</b>：状态页取自源码原件渲染，Android 桌面来自真实运行的
-    Android Emulator（Android 14，720×1280）。
-    <a href="promo/README.md">查看制作说明</a> ·
-    <a href="promo/zhulightApk-promo.html">直接播放 HTML 版本</a>
+    双击 <code>zhulightApk.exe</code> 之后就是这个样子 —— 真机实拍，Android 14 桌面（720×1280）
   </sub>
 </p>
 
@@ -115,13 +111,32 @@ zhulightApk 换了一条路：**双击进 Android 桌面，把 APK 拖进来装*
 ## 快速开始
 
 1. 到 [Releases](../../releases) 下载 `zhulightApk-win64-portable.zip`；
-   > 只想看效果的话，也可以直接看上面的宣传动画，或下载
-   > [`zhulightApk-promo.mp4`](https://github.com/Todd-yhd/zhulightapk/releases/download/v0.1.0/zhulightApk-promo.mp4)。
 2. 解压到**可写目录**（例如 `D:\zhulightApk`）；
    > 放在 `Program Files`、只读盘或受控文件夹也能跑，但数据会自动回退到 `%APPDATA%\zhulightapk`，此时不再是完全便携。
 3. 双击 `zhulightApk.exe`；
 4. 首次启动点「开始准备」，等待运行时就位（约 1.5 GB，只下载一次）；
 5. 进入 Android 桌面后，把 APK 拖进窗口即可安装；之后每次双击都直接进桌面。
+
+### 界面
+
+状态页只有一屏，把「现在到哪一步、还差什么、下一步做什么」讲清楚。
+下面四张是真实运行时的状态页：
+
+<table>
+<tr>
+<td align="center"><img src="docs/shots/status-need-setup.png" width="230" alt="检查环境" /><br /><sub>检查环境 · 运行时未安装</sub></td>
+<td align="center"><img src="docs/shots/status-starting.png" width="230" alt="启动引擎" /><br /><sub>启动引擎 · 展开系统镜像</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/shots/status-booting.png" width="230" alt="正在开机" /><br /><sub>正在开机 · 等 adb 连上</sub></td>
+<td align="center"><img src="docs/shots/status-ready.png" width="230" alt="已就绪" /><br /><sub>已就绪 · 拖 APK 进来装</sub></td>
+</tr>
+</table>
+
+<p align="center">
+  <img src="docs/shots/android-desktop.png" width="200" alt="Android 桌面" />
+  <br /><sub>双击启动后就是 Android 14 桌面（真机实拍，720×1280）</sub>
+</p>
 
 ### 命令行
 
