@@ -1,4 +1,4 @@
-﻿# zhulightApk 插件编写提示词（官方 v1）
+# zhulightApk 插件编写提示词（官方 v1）
 
 > 给 AI 用的。把整份文件连同现场信息一起发过去。
 > 人工阅读请看 [`PLUGIN-SPEC.md`](../docs/PLUGIN-SPEC.md)。
@@ -356,7 +356,7 @@ reinstall-adb  recreate-avd  restart-adb-server  open-log  open-url  ask-user
 node plugins/bin/validate.js 你的插件.json
 ```
 
-- 通过 → 把文件交给用户，放到 `<程序目录>\plugins\`
+- 通过 → 把文件交给用户，放到 `<程序目录>\resources\app\plugins\`
 - 被拒绝 → 按报出的原因码（`E3001`~`E3008`）改，改完再跑，**不要绕过校验**
 
 ---

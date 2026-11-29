@@ -1,4 +1,4 @@
-﻿# 一键提示词模板（复制粘贴用）
+# 一键提示词模板（复制粘贴用）
 
 > 面向普通用户：不用理解插件规范，把这段发给任何 AI，附上日志即可。
 > 完整规范见 [`PLUGIN-AUTHORING-PROMPT.md`](PLUGIN-AUTHORING-PROMPT.md)。
@@ -37,7 +37,7 @@ match 可用：platform / arch / gpuVendor / gpuName / cpuVendor / totalMB / cor
   freeDiskMB / osBuild / accel / emulatorVersion / sysimgApi / driverDate
 effect 可用：gpuMode / accel / forceTcg / memoryMB / cores / dataPartitionGB /
   keepSnapshot / bootTimeoutMs / emulatorArgs / configIni / env / guestBootCommands / notes
-kind：patch（改参数）/ check（加检查项）/ remedy（配修复步骤）
+kind：patch（改参数）/ check（加检查项）/ remedy（配修复步骤）/ keymap（按键映射）
 
 【允许的启动参数】
 -gpu -accel -memory -cores -feature -netdelay -netspeed -dns-server -skin
@@ -76,7 +76,7 @@ node plugins/bin/validate.js 下载来的插件.json
 通过后把 JSON 文件放进：
 
 ```
-<程序目录>\plugins\
+<程序目录>\resources\app\plugins\
 ```
 
 重启 zhulightApk，状态页会显示这条插件是否命中、为什么命中。
@@ -149,4 +149,4 @@ node plugins/bin/validate.js 下载来的插件.json
 - 插件**只能改启动参数**，不能执行任意代码。这是设计上的硬边界，不是权限没给够。
 - 但**仍然不要运行来路不明的插件包**——配置错了会让程序起不来（不会损坏系统，但会浪费时间）。
 - 每条插件在状态页都能看到 `author` 与「为什么命中」，可疑就停用。
-- 插件出问题时，删掉 `<程序目录>\plugins\` 下对应文件即可完全恢复默认行为。
+- 插件出问题时，删掉 `<程序目录>\resources\app\plugins\` 下对应文件即可完全恢复默认行为。
